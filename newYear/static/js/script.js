@@ -2172,45 +2172,8 @@ const soundManager = {
   },
 
   preload() {
-    const allFilePromises = []
-
-    function checkStatus(response) {
-      if (response.status >= 200 && response.status < 300) {
-        return response
-      }
-      const customError = new Error(response.statusText)
-      customError.response = response
-      throw customError
-    }
-
-    const types = Object.keys(this.sources)
-    types.forEach((type) => {
-      const source = this.sources[type]
-      const { fileNames } = source
-      const filePromises = []
-      fileNames.forEach((fileName) => {
-        const fileURL = this.baseURL + fileName
-        // Promise will resolve with decoded audio buffer.
-        const promise = fetch(fileURL)
-          .then(checkStatus)
-          .then((response) => response.arrayBuffer())
-          .then(
-            (data) =>
-              new Promise((resolve) => {
-                this.ctx.decodeAudioData(data, resolve)
-              })
-          )
-
-        filePromises.push(promise)
-        allFilePromises.push(promise)
-      })
-
-      Promise.all(filePromises).then((buffers) => {
-        source.buffers = buffers
-      })
-    })
-
-    return Promise.all(allFilePromises)
+    // 原音效文件在已失效的外链上，跳过预加载，烟花静音运行
+    return Promise.resolve()
   },
 
   pauseAll() {
@@ -2265,6 +2228,7 @@ const soundManager = {
     }
 
     const source = this.sources[type]
+    if (!source || !source.buffers || !source.buffers.length) return
 
     if (!source) {
       throw new Error(`Sound of type "${type}" doesn't exist.`)
