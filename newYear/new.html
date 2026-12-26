@@ -181,17 +181,31 @@
     document.getElementById('yhBtn').addEventListener('click',function(){
       if(started)return;started=true;
       this.style.display='none';
-      document.querySelector('.page_two').classList.remove('hide');
+      // 舞台要等外部音效预加载完才显示，音效卡住时文字会被藏在里面；
+      // 点鞭炮时直接把舞台和文字层亮出来，不等音效
+      var stage=document.querySelector('.stage-container');
+      if(stage)stage.classList.remove('remove');
+      var loading=document.querySelector('.loading-init');
+      if(loading)loading.style.display='none';
+      var page=document.querySelector('.page_two');
+      page.classList.remove('hide');
+      page.style.position='fixed';
+      page.style.top='0';page.style.left='0';page.style.right='0';page.style.bottom='0';
+      page.style.zIndex='998';
+      page.style.pointerEvents='none';
       startTyping();
       if(typeof updateConfig==='function')updateConfig({autoLaunch:true});
     });
     function startTyping(){
-      var year=new Date().getFullYear();
+      // 年份按下一个春节算：过了当年春节就准备换乘下一年
+      var CNY={2026:[2,17],2027:[2,6],2028:[1,26],2029:[2,13],2030:[2,3],2031:[1,23],2032:[2,11],2033:[1,31],2034:[2,19],2035:[2,8]};
+      var now=new Date(),year=now.getFullYear()+1;
+      for(var y=now.getFullYear();y<=2035;y++){var d=CNY[y];if(d&&now<new Date(y,d[0]-1,d[1]+1)){year=y;break}}
       var str='尊敬的乘客您好！<br><br>您搭乘的'+(year-1)+'次列车即将到站💫<br><br>请您收起回忆💥<br><br>调整心情💥<br><br>准备换乘高速G'+year+'次列车🍗<br><br>幸福即将来临，祝您旅途愉快！💖<br><br>—————作者：泽亦龙';
       var i=0,content=document.getElementById('contents');
       var timer=setInterval(function(){
         if(i<str.length){
-          if(str[i]==='<'){var j=str.indexOf('>',i);i=j+1}else{i++}
+          if(str[i]==='<'){var j=str.indexOf('>',i);i=j+1}else{i+=str.codePointAt(i)>0xFFFF?2:1}
           content.innerHTML='<p>'+str.slice(0,i)+'<span style="color:red">❤</span></p>';
         }else{clearInterval(timer);content.innerHTML='<p>'+str+'</p>'}
       },120);
