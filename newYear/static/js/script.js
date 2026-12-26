@@ -2136,44 +2136,57 @@ const Spark = {
 }
 
 const soundManager = {
-  baseURL: 'https://s3-us-west-2.amazonaws.com/s.cdpn.io/329180/',
+  baseURL: 'static/audio/',
   ctx: new (window.AudioContext || window.webkitAudioContext)(),
   sources: {
     lift: {
       volume: 1,
       playbackRateMin: 0.85,
       playbackRateMax: 0.95,
-      fileNames: ['lift1.mp3', 'lift2.mp3', 'lift3.mp3']
+      fileNames: ['lift1.wav?v=20261226', 'lift2.wav?v=20261226', 'lift3.wav?v=20261226']
     },
     burst: {
       volume: 1,
       playbackRateMin: 0.8,
       playbackRateMax: 0.9,
-      fileNames: ['burst1.mp3', 'burst2.mp3']
+      fileNames: ['burst1.wav?v=20261226', 'burst2.wav?v=20261226']
     },
     burstSmall: {
       volume: 0.25,
       playbackRateMin: 0.8,
       playbackRateMax: 1,
-      fileNames: ['burst-sm-1.mp3', 'burst-sm-2.mp3']
+      fileNames: ['burst-sm-1.wav?v=20261226', 'burst-sm-2.wav?v=20261226']
     },
     crackle: {
       volume: 0.2,
       playbackRateMin: 1,
       playbackRateMax: 1,
-      fileNames: ['crackle1.mp3']
+      fileNames: ['crackle1.wav?v=20261226']
     },
     crackleSmall: {
       volume: 0.3,
       playbackRateMin: 1,
       playbackRateMax: 1,
-      fileNames: ['crackle-sm-1.mp3']
+      fileNames: ['crackle-sm-1.wav?v=20261226']
     }
   },
 
   preload() {
-    // 原音效文件在已失效的外链上，跳过预加载，烟花静音运行
-    return Promise.resolve()
+    // 本地音效预加载解码；单个失败不挡烟花启动
+    const jobs = []
+    Object.values(this.sources).forEach((source) => {
+      source.buffers = []
+      source.fileNames.forEach((fileName) => {
+        jobs.push(
+          fetch(this.baseURL + fileName)
+            .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer() })
+            .then((buf) => this.ctx.decodeAudioData(buf))
+            .then((decoded) => { source.buffers.push(decoded) })
+            .catch(() => {})
+        )
+      })
+    })
+    return Promise.all(jobs)
   },
 
   pauseAll() {

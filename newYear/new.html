@@ -15,9 +15,9 @@
   <meta name="msapplication-TileColor" content="#000000">
   <meta name="msapplication-TileImage"
     content="../imgs/jt.png">
-  <link href="static/css/css.css" rel="stylesheet">
-  <link rel="stylesheet" href="static/css/reset.min.css">
-  <link rel="stylesheet" href="static/css/style.css">
+  <link href="static/css/css.css?v=20261226" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/reset.min.css?v=20261226">
+  <link rel="stylesheet" href="static/css/style.css?v=20261226">
   <style>
     .iframe {
       position: absolute;
@@ -172,10 +172,10 @@
   </div>
 
   <!-- partial -->
-  <script src='static/js/fscreen@1.0.1.js'></script>
-  <script src='static/js/Stage@0.1.4.js'></script>
-  <script src='static/js/MyMath.js'></script>
-  <script src="static/js/script.js"></script>
+  <script src='static/js/fscreen@1.0.1.js?v=20261226'></script>
+  <script src='static/js/Stage@0.1.4.js?v=20261226'></script>
+  <script src='static/js/MyMath.js?v=20261226'></script>
+  <script src="static/js/script.js?v=20261226"></script>
   <script>
     var started=false;
     document.getElementById('yhBtn').addEventListener('click',function(){
@@ -193,6 +193,12 @@
       page.style.top='0';page.style.left='0';page.style.right='0';page.style.bottom='0';
       page.style.zIndex='998';
       page.style.pointerEvents='none';
+      // 点鞭炮立刻响一声，并解锁音频上下文，后续烟花爆开声才能播
+      try{
+        if(typeof soundManager!=='undefined'&&soundManager.ctx)soundManager.ctx.resume();
+        var boom=new Audio('static/audio/burst1.wav'+'?v=20261226');
+        boom.volume=0.9;boom.play().catch(function(){});
+      }catch(e){}
       startTyping();
       if(typeof updateConfig==='function')updateConfig({autoLaunch:true});
     });

@@ -7,7 +7,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>音乐盒</title>
-    <link rel="stylesheet" href="./css/index.css">
+    <link rel="stylesheet" href="./css/index.css?v=20261226">
     <link rel="icon" href="./imgs/jt.png">
     <style>
     </style>
@@ -348,13 +348,33 @@
             </p>
             <p>邮箱：<a href="mailto:achunvvv@outlook.com">achunvvv@outlook.com</a></p>
             <p>本站所有音频素材均来自于网络，禁止商用！</p>
+            <p style="margin:10px auto 4px;width:34%;border:1px solid #87ceeb;border-radius:10px;padding:4px 0"><a href="./admin.html">后台管理</a></p>
             <p>技术支持<a href="#">泽亦龙</a></p>
         </footer>
     </div>
     <div class="music">
         <audio src=""></audio>
     </div>
-    <script src="./js/index.js"></script>
+    <script src="./js/index.js?v=20261226"></script>
+    <script>
+    // 新年倒计时内联（不依赖外部 js 缓存）：自动算到下一个春节，永不负数
+    (function(){
+      var CNY={2026:[2,17],2027:[2,6],2028:[1,26],2029:[2,13],2030:[2,3],2031:[1,23],2032:[2,11],2033:[1,31],2034:[2,19],2035:[2,8]};
+      var djs=document.querySelector('header>.djs'); if(!djs)return;
+      function tick(){
+        var now=new Date(),target=null;
+        for(var y=now.getFullYear();y<=2035;y++){var d=CNY[y];if(!d)continue;var t=new Date(y,d[0]-1,d[1]);if(now<new Date(t.getTime()+86400000)){target=t;break}}
+        if(!target){target=new Date(now.getFullYear()+1,0,29);if(target<=now)target=new Date(now.getFullYear()+2,0,29)}
+        var diff=target-now;
+        if(diff<=0){djs.textContent='新年快乐';return}
+        var days=Math.floor(diff/86400000),h=Math.floor(diff%86400000/3600000),m=Math.floor(diff%3600000/60000),s=Math.floor(diff%60000/1000);
+        djs.textContent=days+'天'+h+'时'+m+'分'+s+'秒';
+      }
+      tick(); setInterval(tick,1000);
+      // 若旧缓存脚本仍在写负数，立刻纠正（防旧 js 未更新时打架）
+      new MutationObserver(function(){if(/-\d/.test(djs.textContent))tick()}).observe(djs,{childList:true,characterData:true,subtree:true});
+    })();
+    </script>
 </body>
 
 </html>
