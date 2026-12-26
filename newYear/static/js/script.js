@@ -2143,31 +2143,31 @@ const soundManager = {
       volume: 1,
       playbackRateMin: 0.85,
       playbackRateMax: 0.95,
-      fileNames: ['lift1.wav?v=20261226', 'lift2.wav?v=20261226', 'lift3.wav?v=20261226']
+      fileNames: ['lift1.mp3?v=20261226b', 'lift2.mp3?v=20261226b', 'lift3.mp3?v=20261226b']
     },
     burst: {
       volume: 1,
       playbackRateMin: 0.8,
       playbackRateMax: 0.9,
-      fileNames: ['burst1.wav?v=20261226', 'burst2.wav?v=20261226']
+      fileNames: ['burst1.mp3?v=20261226b', 'burst2.mp3?v=20261226b']
     },
     burstSmall: {
       volume: 0.25,
       playbackRateMin: 0.8,
       playbackRateMax: 1,
-      fileNames: ['burst-sm-1.wav?v=20261226', 'burst-sm-2.wav?v=20261226']
+      fileNames: ['burst-sm-1.mp3?v=20261226b', 'burst-sm-2.mp3?v=20261226b']
     },
     crackle: {
       volume: 0.2,
       playbackRateMin: 1,
       playbackRateMax: 1,
-      fileNames: ['crackle1.wav?v=20261226']
+      fileNames: ['crackle1.mp3?v=20261226b']
     },
     crackleSmall: {
       volume: 0.3,
       playbackRateMin: 1,
       playbackRateMax: 1,
-      fileNames: ['crackle-sm-1.wav?v=20261226']
+      fileNames: ['crackle-sm-1.mp3?v=20261226b']
     }
   },
 
@@ -2202,9 +2202,28 @@ const soundManager = {
     // is enable audio, it doesn't work. Using a setTimeout allows the first interaction to be registered.
     // Perhaps a better solution is to track whether the user has interacted, and if not but they try enabling
     // sound, show a tooltip that they should tap again to enable sound.
+    this.ctx.resume()
     setTimeout(() => {
       this.ctx.resume()
     }, 250)
+  },
+
+  // 手机浏览器要求在用户手势内同步解锁：点鞭炮时调用
+  unlock() {
+    try {
+      const p = this.ctx.resume()
+      if (p && p.catch) p.catch(() => {})
+      const buf = this.ctx.createBuffer(1, 1, 22050)
+      const src = this.ctx.createBufferSource()
+      src.buffer = buf
+      src.connect(this.ctx.destination)
+      src.start(0)
+    } catch (e) {}
+    const empty = Object.values(this.sources).some((s) => !s.buffers || !s.buffers.length)
+    if (empty && !this._preloading) {
+      this._preloading = true
+      this.preload().then(() => { this._preloading = false })
+    }
   },
 
   // Private property used to throttle small burst sounds.
